@@ -1,5 +1,6 @@
 import React from 'react';
 import { TouchableOpacity, Text, StyleSheet, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS } from '../constants/colors.js';
 
@@ -12,7 +13,7 @@ const CategoryCard = ({ category, eventCount, onPress, style }) => {
         end={{ x: 1, y: 1 }}
         style={styles.card}
       >
-        <Text style={styles.icon}>{category.icon}</Text>
+        <Ionicons name={category.iconName || 'folder'} size={32} color={category.textColor || COLORS.DARK} style={styles.icon} />
         <Text style={[styles.name, { color: category.textColor || COLORS.DARK }]}>{category.name}</Text>
         {eventCount !== undefined && (
           <Text style={[styles.count, { color: category.textColor || COLORS.TEXT_SECONDARY }]}>

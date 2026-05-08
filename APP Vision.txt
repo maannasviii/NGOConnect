@@ -1,0 +1,61 @@
+APP Vision:
+I wanna make a mobile application named ngo connect , which is a
+platform for connecting the avg person or student directly with ngos and
+other social works and non profit organisation for either donation or
+events like lake cleanups, orphanage events and all that it must be warm
+humane inviting authentic with a soothing colour pallete , it must have
+firstly a profile option to look into a persons profile where their past
+history and experiences are saved on the main page make a banner for all
+the hottest or newest events of the month and make different sections
+for different interests such as environment , social , cleanliness ,
+awareness , donation similar to how apps like zomato present their
+options , use soft fonts and symbols etc on the buttons , then each option
+which is selected opens to its own menu kind of like how in food delivery
+apps when we select a dish we can see a new screen for it with its details
+along with the organising body mentioned but for events the details being
+event date , tyoe , age group , ngo / group hosting it , location , ticket
+booking price etc again similar to how food delivery apps also have
+restaurant oages we will have ngo pages which will feautre all their events
+and past activities but this will be more like an instagram feed type screen
+aling with their best events highlighted in a top banner along with founder
+, motive , info in the donations option give clear options and instructions
+to do so , use the attached style of colour use the blacks for bg colouring
+make it esasily navigable with clear buttons and search bar , i want it to
+have a serene peaccful ghibli type vibe to awaken the spirit of humanity in
+the use
+
+PART A
+
+For this app I am trying to create, 
+Research the following tech stack and their packages:
+Frontend: React Native
+Backend: Node
+Database: MongoDB 
+Android Studio and other such complementary tech stack to  complete this project. The frontend and backend should be connected end to end. Nothing should be hard coded. Every major page should have a separate route. It should not be a SPA.
+
+PART B
+1.) Make an API endpoints docx as well
+2.) Keep a separate Context.md keeping track of all the changes made and all the relevant information needed such that if I feed this file to any new AI model, it knows what is happening in the project without providing it any additional info. KEEP THIS FILE WELL STRUCTURED.
+
+
+PART C
+
+Frontend specifications (they all should have a separate routes) (should be inspired by Ghibli art style)
+
+1) Login Page
+Should contain email and password for logging into one's acc. 
+Give the option to register if the person is new to NGO Connect
+
+2) Register page
+Should contain Full Name, Email, Password (make a MongoDB model for user containing these attributes)
+Give the option to login in case already registered
+
+3) Home Page
+
+
+
+
+PART D
+ Flow
+
+Login/Register Page -> Home Page -> Event Page-> Event Registration

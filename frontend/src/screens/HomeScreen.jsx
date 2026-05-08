@@ -4,6 +4,7 @@ import {
   StyleSheet, RefreshControl, Dimensions,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext.jsx';
 import { COLORS } from '../constants/colors.js';
 import { CATEGORIES } from '../constants/categories.js';
@@ -79,8 +80,8 @@ const HomeScreen = ({ navigation }) => {
       {/* Header */}
       <View style={styles.header}>
         <View>
-          <Text style={styles.greeting}>Good day, {user?.fullName?.split(' ')[0] || 'Friend'} 👋</Text>
-          <Text style={styles.tagline}>❤️ NGO Connect</Text>
+          <Text style={styles.greeting}>Good day, {user?.fullName?.split(' ')[0] || 'Friend'}</Text>
+          <Text style={styles.tagline}>NGO Connect</Text>
         </View>
         <TouchableOpacity onPress={() => navigation.navigate('Profile')} style={styles.avatarBtn}>
           {user?.profileImage ? (
@@ -99,7 +100,7 @@ const HomeScreen = ({ navigation }) => {
       {/* Highlighted Banner */}
       {highlighted.length > 0 && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>✨ This Month's Highlights</Text>
+          <Text style={styles.sectionTitle}>This Month's Highlights</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.carousel}>
             {highlighted.map((event) => (
               <TouchableOpacity
@@ -130,7 +131,7 @@ const HomeScreen = ({ navigation }) => {
 
       {/* Explore by Cause */}
       <View style={styles.section}>
-        <Text style={styles.sectionTitle}>🌍 Explore by Cause</Text>
+        <Text style={styles.sectionTitle}>Explore by Cause</Text>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -151,7 +152,7 @@ const HomeScreen = ({ navigation }) => {
       {/* Upcoming Events */}
       {upcoming.length > 0 && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>📅 Upcoming Events</Text>
+          <Text style={styles.sectionTitle}>Upcoming Events</Text>
           {upcoming.map((event) => (
             <EventCard
               key={event._id}
@@ -165,7 +166,7 @@ const HomeScreen = ({ navigation }) => {
       {/* Featured Orgs */}
       {orgs.length > 0 && (
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>🏛️ Featured Organizations</Text>
+          <Text style={styles.sectionTitle}>Featured Organizations</Text>
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             {orgs.map((org) => (
               <OrgCard
@@ -185,7 +186,7 @@ const HomeScreen = ({ navigation }) => {
         style={styles.section}
       >
         <LinearGradient colors={[COLORS.DARK, COLORS.DARK_BLUE]} style={styles.donationBanner}>
-          <Text style={styles.donationEmoji}>💝</Text>
+          <Ionicons name="heart" size={36} color="#fff" style={{ marginBottom: 10 }} />
           <Text style={styles.donationTitle}>Make a Difference Today</Text>
           <Text style={styles.donationSub}>Every rupee plants a seed of change</Text>
           <View style={styles.donationBtn}>

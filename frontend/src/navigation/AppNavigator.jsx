@@ -2,7 +2,9 @@ import React from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { Text, View, StyleSheet } from 'react-native';
+import { Text, View, StyleSheet, Platform } from 'react-native';
+import { BlurView } from 'expo-blur';
+import { Ionicons } from '@expo/vector-icons';
 
 import { useAuth } from '../context/AuthContext.jsx';
 import { COLORS } from '../constants/colors.js';
@@ -34,9 +36,9 @@ const HomeStack = () => (
   </Stack.Navigator>
 );
 
-const TabIcon = ({ icon, label, focused }) => (
+const TabIcon = ({ iconName, label, focused }) => (
   <View style={styles.tabItem}>
-    <Text style={[styles.tabIcon, focused && styles.tabIconFocused]}>{icon}</Text>
+    <Ionicons name={iconName} size={22} color={focused ? COLORS.SAGE : COLORS.TEXT_SECONDARY} />
     <Text style={[styles.tabLabel, focused && styles.tabLabelFocused]}>{label}</Text>
   </View>
 );
@@ -47,22 +49,25 @@ const MainNavigator = () => (
       headerShown: false,
       tabBarStyle: styles.tabBar,
       tabBarShowLabel: false,
+      tabBarBackground: () => (
+        <BlurView tint="light" intensity={80} style={StyleSheet.absoluteFill} />
+      ),
     }}
   >
     <Tab.Screen
       name="Home"
       component={HomeStack}
-      options={{ tabBarIcon: ({ focused }) => <TabIcon icon="🏠" label="Home" focused={focused} /> }}
+      options={{ tabBarIcon: ({ focused }) => <TabIcon iconName="home" label="Home" focused={focused} /> }}
     />
     <Tab.Screen
       name="Donate"
       component={DonationScreen}
-      options={{ tabBarIcon: ({ focused }) => <TabIcon icon="💝" label="Donate" focused={focused} /> }}
+      options={{ tabBarIcon: ({ focused }) => <TabIcon iconName="heart" label="Donate" focused={focused} /> }}
     />
     <Tab.Screen
       name="Profile"
       component={ProfileScreen}
-      options={{ tabBarIcon: ({ focused }) => <TabIcon icon="👤" label="Profile" focused={focused} /> }}
+      options={{ tabBarIcon: ({ focused }) => <TabIcon iconName="person" label="Profile" focused={focused} /> }}
     />
   </Tab.Navigator>
 );
@@ -94,7 +99,8 @@ const AppNavigator = () => {
 const styles = StyleSheet.create({
   loadingContainer: { flex: 1, backgroundColor: COLORS.PRIMARY_BG },
   tabBar: {
-    backgroundColor: COLORS.CARD_BG,
+    backgroundColor: Platform.OS === 'ios' ? 'transparent' : COLORS.CARD_BG,
+    position: Platform.OS === 'ios' ? 'absolute' : 'relative',
     borderTopWidth: 0,
     elevation: 10,
     shadowColor: 'rgba(0,0,0,0.1)',
@@ -108,9 +114,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 20,
   },
   tabItem: { alignItems: 'center', gap: 2 },
-  tabIcon: { fontSize: 22, opacity: 0.5 },
-  tabIconFocused: { opacity: 1 },
-  tabLabel: { fontSize: 10, color: COLORS.TEXT_SECONDARY },
+  tabLabel: { fontSize: 8, color: COLORS.TEXT_SECONDARY },
   tabLabelFocused: { color: COLORS.SAGE, fontWeight: '700' },
 });
 

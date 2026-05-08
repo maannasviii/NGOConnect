@@ -1,22 +1,30 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity, RefreshControl } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import { COLORS, CATEGORY_COLORS } from '../constants/colors.js';
 import EventCard from '../components/EventCard.jsx';
 import LoadingSpinner from '../components/LoadingSpinner.jsx';
 import EmptyState from '../components/EmptyState.jsx';
-import { getEventsByCategory } from '../services/eventService.js';
+import { getEventsByCategory, getEvents } from '../services/eventService.js';
 
 const CategoryEventsScreen = ({ route, navigation }) => {
-  const { category } = route.params;
-  const catConfig = CATEGORY_COLORS[category] || CATEGORY_COLORS.Environment;
+  const { category, search } = route.params;
+  const isSearch = !!search;
+  const catConfig = category ? (CATEGORY_COLORS[category] || CATEGORY_COLORS.Environment) : CATEGORY_COLORS.Environment;
+  const screenTitle = category || `Search: "${search}"`;
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
   const fetchEvents = useCallback(async () => {
     try {
-      const res = await getEventsByCategory(category);
+      let res;
+      if (isSearch) {
+        res = await getEvents({ search });
+      } else {
+        res = await getEventsByCategory(category);
+      }
       setEvents(res.data.events || []);
     } catch (e) {
       console.log('CategoryEvents error:', e);
@@ -24,7 +32,7 @@ const CategoryEventsScreen = ({ route, navigation }) => {
       setLoading(false);
       setRefreshing(false);
     }
-  }, [category]);
+  }, [category, search, isSearch]);
 
   useEffect(() => { fetchEvents(); }, [fetchEvents]);
 
@@ -37,8 +45,8 @@ const CategoryEventsScreen = ({ route, navigation }) => {
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Text style={styles.backText}>← Back</Text>
         </TouchableOpacity>
-        <Text style={styles.heroIcon}>{catConfig.icon}</Text>
-        <Text style={[styles.heroTitle, { color: catConfig.text }]}>{category}</Text>
+        <Ionicons name={isSearch ? 'search' : catConfig.iconName} size={52} color={catConfig.text || COLORS.DARK} style={styles.heroIcon} />
+        <Text style={[styles.heroTitle, { color: catConfig.text }]} numberOfLines={1}>{screenTitle}</Text>
         <View style={styles.countBadge}>
           <Text style={styles.countText}>{events.length} events</Text>
         </View>
@@ -62,8 +70,8 @@ const CategoryEventsScreen = ({ route, navigation }) => {
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={COLORS.SAGE} />}
           ListEmptyComponent={
             <EmptyState
-              icon={catConfig.icon}
-              message={`No ${category.toLowerCase()} events yet — something beautiful is coming 🌿`}
+              iconName={isSearch ? 'search' : catConfig.iconName}
+              message={isSearch ? `No events found matching "${search}"` : `No ${category?.toLowerCase()} events yet`}
             />
           }
         />

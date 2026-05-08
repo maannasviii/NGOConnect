@@ -1,10 +1,11 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { COLORS } from '../constants/colors.js';
 
-const EmptyState = ({ icon = '🌿', message = 'Nothing here yet — something beautiful is coming 🌿', style }) => (
+const EmptyState = ({ iconName = 'leaf', message = 'Nothing here yet', style }) => (
   <View style={[styles.container, style]}>
-    <Text style={styles.icon}>{icon}</Text>
+    <Ionicons name={iconName} size={48} color={COLORS.TEXT_SECONDARY} style={styles.icon} />
     <Text style={styles.message}>{message}</Text>
   </View>
 );
