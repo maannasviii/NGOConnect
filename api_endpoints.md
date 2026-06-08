@@ -241,10 +241,10 @@ Get events the authenticated user has attended.
   "events": [
     {
       "_id": "64f1a2b3c4d5e6f7a8b9c0d3",
-      "title": "Miyawaki Forest Planting Drive",
+      "title": "Cubbon Park Tree Care Drive",
       "category": "Environment",
       "date": "2026-03-15T07:00:00.000Z",
-      "location": { "name": "Green Valley Forest" },
+      "location": { "name": "Cubbon Park, Bangalore" },
       "imageUrl": "https://res.cloudinary.com/..."
     }
   ]
@@ -266,7 +266,7 @@ Get the authenticated user's donation history.
     {
       "_id": "64f1a2b3c4d5e6f7a8b9c0d4",
       "organization": {
-        "name": "Green Earth Foundation",
+        "name": "Bengaluru Green Earth Foundation",
         "logoUrl": "https://res.cloudinary.com/..."
       },
       "amount": 50,
@@ -308,18 +308,18 @@ List all events with pagination and filters.
   "events": [
     {
       "_id": "...",
-      "title": "Miyawaki Forest Planting Drive",
+      "title": "Cubbon Park Tree Care Drive",
       "shortDescription": "Join us to plant 200 native trees.",
       "imageUrl": "https://res.cloudinary.com/...",
       "category": "Environment",
       "date": "2026-05-10T07:00:00.000Z",
-      "location": { "name": "Green Valley Forest" },
+      "location": { "name": "Cubbon Park, Bangalore" },
       "spotsLeft": 45,
       "participantCount": 55,
       "ticketPrice": 0,
       "organizer": {
         "_id": "...",
-        "name": "Green Earth Foundation",
+        "name": "Bengaluru Green Earth Foundation",
         "logoUrl": "https://res.cloudinary.com/..."
       }
     }
@@ -376,7 +376,7 @@ Get full details of a single event (organizer populated).
   "success": true,
   "event": {
     "_id": "64f1a2b3c4d5e6f7a8b9c0d5",
-    "title": "Miyawaki Forest Planting Drive",
+    "title": "Cubbon Park Tree Care Drive",
     "description": "Join us for a transformative day...",
     "shortDescription": "Plant 200 native trees.",
     "imageUrl": "https://res.cloudinary.com/...",
@@ -385,8 +385,8 @@ Get full details of a single event (organizer populated).
     "date": "2026-05-10T07:00:00.000Z",
     "time": "07:00 AM",
     "location": {
-      "name": "Miyawaki Forest, Green Valley",
-      "coordinates": { "lat": 12.9716, "lng": 77.5946 }
+      "name": "Cubbon Park, Bangalore",
+      "coordinates": { "lat": 12.9759, "lng": 77.5920 }
     },
     "ageGroup": "16+",
     "ticketPrice": 0,
@@ -395,7 +395,7 @@ Get full details of a single event (organizer populated).
     "participantCount": 55,
     "organizer": {
       "_id": "...",
-      "name": "Green Earth Foundation",
+      "name": "Bengaluru Green Earth Foundation",
       "logoUrl": "https://res.cloudinary.com/...",
       "description": "Protecting nature since 2010."
     }
@@ -433,18 +433,18 @@ Create a new event. *(Admin only)*
 **Request Body:**
 ```json
 {
-  "title": "Beach Cleanup Drive",
-  "description": "Let's clean up Juhu Beach together.",
-  "shortDescription": "Community beach cleanup event.",
+  "title": "Ulsoor Lake Cleanup Drive",
+  "description": "Let's clean up Ulsoor Lake together.",
+  "shortDescription": "Community lake cleanup event.",
   "imageUrl": "https://res.cloudinary.com/...",
   "category": "Cleanliness",
-  "tags": ["beach", "cleanup", "ocean"],
+  "tags": ["lake", "cleanup", "ulsoor lake"],
   "organizer": "64f1a2b3c4d5e6f7a8b9c0d6",
   "date": "2026-06-05T06:00:00.000Z",
   "time": "06:00 AM",
   "location": {
-    "name": "Juhu Beach, Mumbai",
-    "coordinates": { "lat": 19.0990, "lng": 72.8265 }
+    "name": "Ulsoor Lake, Bangalore",
+    "coordinates": { "lat": 12.9754, "lng": 77.6300 }
   },
   "ageGroup": "All ages",
   "ticketPrice": 0,
@@ -518,7 +518,7 @@ List all organizations (paginated).
   "organizations": [
     {
       "_id": "...",
-      "name": "Green Earth Foundation",
+      "name": "Bengaluru Green Earth Foundation",
       "slug": "green-earth-foundation",
       "logoUrl": "https://res.cloudinary.com/...",
       "description": "Protecting nature since 2010.",
@@ -559,7 +559,7 @@ Get full details of a single organization.
   "success": true,
   "organization": {
     "_id": "...",
-    "name": "Green Earth Foundation",
+    "name": "Bengaluru Green Earth Foundation",
     "slug": "green-earth-foundation",
     "logoUrl": "https://res.cloudinary.com/...",
     "coverImageUrl": "https://res.cloudinary.com/...",
@@ -628,17 +628,17 @@ Create a new organization. *(Admin only)*
 **Request Body:**
 ```json
 {
-  "name": "Hearts Together",
-  "slug": "hearts-together",
+  "name": "Namma Lakes Initiative",
+  "slug": "namma-lakes-initiative",
   "logoUrl": "https://res.cloudinary.com/...",
   "coverImageUrl": "https://res.cloudinary.com/...",
-  "description": "Building communities through love.",
-  "mission": "Touch 10,000 lives by 2027.",
-  "founderName": "Rahul Mehta",
+  "description": "Protecting Bengaluru’s lakes and wetland habitats through cleanup drives and citizen science.",
+  "mission": "Bring Bengaluru communities together to restore and nurture the city’s lakes, wetlands, and riverfronts.",
+  "founderName": "Aditi Rao",
   "foundedYear": 2015,
-  "location": "Mumbai, India",
-  "category": ["Social", "Awareness"],
-  "contactEmail": "info@heartstogether.org"
+  "location": "Bengaluru, India",
+  "category": ["Environment", "Awareness"],
+  "contactEmail": "info@nammalakes.org"
 }
 ```
 
@@ -698,7 +698,7 @@ Register the authenticated user for an event.
     "user": "64f1a2b3c4d5e6f7a8b9c0d1",
     "event": {
       "_id": "64f1a2b3c4d5e6f7a8b9c0d5",
-      "title": "Miyawaki Forest Planting Drive",
+      "title": "Cubbon Park Tree Care Drive",
       "date": "2026-05-10T07:00:00.000Z"
     },
     "numberOfPeople": 2,
@@ -751,10 +751,10 @@ Get all registrations for the authenticated user.
     {
       "_id": "...",
       "event": {
-        "title": "Miyawaki Forest Planting Drive",
+        "title": "Cubbon Park Tree Care Drive",
         "date": "2026-05-10T07:00:00.000Z",
         "imageUrl": "https://res.cloudinary.com/...",
-        "location": { "name": "Green Valley Forest" }
+        "location": { "name": "Cubbon Park, Bangalore" }
       },
       "numberOfPeople": 2,
       "status": "confirmed",
@@ -827,7 +827,7 @@ Make a donation to an organization.
   "donation": {
     "_id": "64f1a2b3c4d5e6f7a8b9c0d4",
     "organization": {
-      "name": "Green Earth Foundation",
+      "name": "Bengaluru Green Earth Foundation",
       "logoUrl": "https://res.cloudinary.com/..."
     },
     "amount": 50,
@@ -860,7 +860,7 @@ Get authenticated user's donation history.
     {
       "_id": "...",
       "organization": {
-        "name": "Green Earth Foundation",
+        "name": "Bengaluru Green Earth Foundation",
         "logoUrl": "https://res.cloudinary.com/..."
       },
       "amount": 50,

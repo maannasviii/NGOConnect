@@ -4,6 +4,7 @@ import {
   Alert, ActivityIndicator, KeyboardAvoidingView, Platform,
 } from 'react-native';
 import { COLORS } from '../constants/colors.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import { registerForEvent } from '../services/userService.js';
 
 const EventRegistrationScreen = ({ route, navigation }) => {
@@ -13,18 +14,26 @@ const EventRegistrationScreen = ({ route, navigation }) => {
   const [emergencyContactPhone, setEmergencyContactPhone] = useState('');
   const [notes, setNotes] = useState('');
   const [loading, setLoading] = useState(false);
+  const { isAuthenticated } = useAuth();
 
   const dateStr = eventDate
     ? new Date(eventDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
     : '';
 
   const handleRegister = async () => {
+    if (!isAuthenticated) {
+      return Alert.alert('Not signed in', 'Please sign in to register for this event.');
+    }
+
     setLoading(true);
     try {
       await registerForEvent({ eventId, numberOfPeople, emergencyContactName, emergencyContactPhone, notes });
       navigation.replace('RegistrationConfirmation', { eventTitle, eventDate });
     } catch (err) {
-      const msg = err.response?.data?.message || 'Registration failed. Please try again.';
+      const serverMessage = err.response?.data?.message;
+      const msg = serverMessage?.toLowerCase().includes('not authorized')
+        ? 'Your session has expired or you are not signed in. Please log in again and try registering.'
+        : serverMessage || 'Registration failed. Please try again.';
       Alert.alert('Registration Failed', msg);
     } finally {
       setLoading(false);

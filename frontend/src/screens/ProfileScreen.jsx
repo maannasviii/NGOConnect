@@ -75,8 +75,26 @@ const ProfileScreen = ({ navigation }) => {
         <View style={styles.statDivider} />
         <View style={styles.stat}><Text style={styles.statNum}>{data?.totalHoursVolunteered || 0}</Text><Text style={styles.statLabel}>Hours</Text></View>
         <View style={styles.statDivider} />
-        <View style={styles.stat}><Text style={styles.statNum}>${data?.totalDonated || 0}</Text><Text style={styles.statLabel}>Donated</Text></View>
+        <View style={styles.stat}><Text style={styles.statNum}>₹{data?.totalDonated || 0}</Text><Text style={styles.statLabel}>Donated</Text></View>
       </View>
+
+      {/* Calendar Button */}
+      <TouchableOpacity 
+        style={styles.calendarBtn} 
+        onPress={() => navigation.navigate('MyCalendar')}
+        activeOpacity={0.8}
+      >
+        <Text style={styles.calendarBtnText}>📅 {data?.fullName?.split(' ')[0]}'s Calendar</Text>
+      </TouchableOpacity>
+
+      {/* Applications Button */}
+      <TouchableOpacity 
+        style={[styles.calendarBtn, { backgroundColor: '#F0F4F3', elevation: 0, shadowOpacity: 0, marginTop: 10, borderWidth: 1, borderColor: '#E8EDEC' }]} 
+        onPress={() => navigation.navigate('Applications')}
+        activeOpacity={0.8}
+      >
+        <Text style={[styles.calendarBtnText, { color: COLORS.TEXT_PRIMARY }]}>📝 My Applied Events</Text>
+      </TouchableOpacity>
 
       {/* Badges */}
       {badges.length > 0 && (
@@ -97,30 +115,6 @@ const ProfileScreen = ({ navigation }) => {
               </View>
             ))}
           </View>
-        </View>
-      )}
-
-      {/* Events Attended */}
-      {events.length > 0 && (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>📅 Events Attended</Text>
-          {events.map((event) => (
-            <TouchableOpacity
-              key={event._id}
-              style={styles.eventItem}
-              onPress={() => navigation.navigate('EventDetails', { eventId: event._id })}
-              activeOpacity={0.85}
-            >
-              <Text style={styles.eventIcon}>🗓️</Text>
-              <View style={styles.eventInfo}>
-                <Text style={styles.eventTitle}>{event.title}</Text>
-                {event.location?.name && <Text style={styles.eventMeta}>📍 {event.location.name}</Text>}
-                <Text style={styles.eventMeta}>
-                  {event.date ? new Date(event.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          ))}
         </View>
       )}
 
@@ -155,6 +149,24 @@ const styles = StyleSheet.create({
   statNum: { fontSize: 20, fontWeight: '800', color: COLORS.TEXT_PRIMARY },
   statLabel: { fontSize: 11, color: COLORS.TEXT_SECONDARY, marginTop: 3 },
   statDivider: { width: 1, backgroundColor: COLORS.BORDER },
+  calendarBtn: {
+    backgroundColor: COLORS.SAGE,
+    marginHorizontal: 20,
+    marginTop: 12,
+    borderRadius: 16,
+    padding: 16,
+    alignItems: 'center',
+    elevation: 2,
+    shadowColor: COLORS.SHADOW,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.8,
+    shadowRadius: 4,
+  },
+  calendarBtnText: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: '700',
+  },
   section: { paddingHorizontal: 20, marginTop: 20 },
   sectionTitle: { fontSize: 17, fontWeight: '700', color: COLORS.TEXT_PRIMARY, marginBottom: 14 },
   chipsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

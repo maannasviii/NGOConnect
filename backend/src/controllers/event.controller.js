@@ -1,5 +1,6 @@
 import Event from '../models/Event.js';
 import Organization from '../models/Organization.js';
+import User from '../models/User.js';
 
 // @desc    Get all events (paginated, filterable)
 // @route   GET /api/events
@@ -81,10 +82,18 @@ export const getEventById = async (req, res, next) => {
     const event = await Event.findById(req.params.id).populate(
       'organizer',
       'name logoUrl description mission location contactEmail'
-    );
+    ).lean();
     if (!event) {
       return res.status(404).json({ success: false, message: 'Event not found' });
     }
+
+    if (event.organizer) {
+      const adminUser = await User.findOne({ linkedOrganization: event.organizer._id }).select('_id');
+      if (adminUser) {
+        event.organizer.adminId = adminUser._id;
+      }
+    }
+
     res.status(200).json({ success: true, event });
   } catch (error) {
     next(error);

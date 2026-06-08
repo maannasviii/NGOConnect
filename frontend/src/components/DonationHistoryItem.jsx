@@ -16,7 +16,7 @@ const DonationHistoryItem = ({ donation, style }) => {
         {donation.message ? <Text style={styles.message}>"{donation.message}"</Text> : null}
       </View>
       <View style={styles.amountContainer}>
-        <Text style={styles.amount}>${donation.amount}</Text>
+        <Text style={styles.amount}>₹{donation.amount}</Text>
         <Text style={[styles.status, donation.status === 'completed' ? styles.statusSuccess : styles.statusFail]}>
           {donation.status}
         </Text>

@@ -45,7 +45,8 @@ export const registerForEvent = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Event not found' });
     }
 
-    if (event.status !== 'upcoming' && event.status !== 'ongoing') {
+    const now = new Date();
+    if (event.date && new Date(event.date) < now) {
       return res.status(400).json({ success: false, message: 'Registration is closed for this event' });
     }
 
@@ -56,14 +57,16 @@ export const registerForEvent = async (req, res, next) => {
     }
 
     // Check available spots
-    if (event.spotsAvailable !== null && event.spotsAvailable < numberOfPeople) {
+    if (event.spotsLeft !== null && event.spotsLeft !== undefined && event.spotsLeft < numberOfPeople) {
       return res.status(400).json({ success: false, message: 'Not enough spots available' });
     }
 
     // Atomically decrement spots
-    if (event.spotsAvailable !== null) {
-      await Event.findByIdAndUpdate(eventId, { $inc: { spotsAvailable: -numberOfPeople } });
-    }
+   /*if (event.spotsLeft !== null && event.spotsLeft !== undefined) {
+      await Event.findByIdAndUpdate(eventId, {
+        $inc: { spotsLeft: -numberOfPeople, participantCount: numberOfPeople },
+      });
+    }*/
 
     const registration = await Registration.create({
       user: req.user._id,
@@ -71,7 +74,7 @@ export const registerForEvent = async (req, res, next) => {
       numberOfPeople,
       emergencyContact,
       notes,
-      status: 'confirmed',
+      status: 'pending',
     });
 
     // Award badges asynchronously (non-blocking)
@@ -109,7 +112,7 @@ export const cancelRegistration = async (req, res, next) => {
 
     // Restore spots
     await Event.findByIdAndUpdate(registration.event, {
-      $inc: { spotsAvailable: registration.numberOfPeople },
+      $inc: { spotsLeft: registration.numberOfPeople, participantCount: -registration.numberOfPeople },
     });
 
     registration.status = 'cancelled';

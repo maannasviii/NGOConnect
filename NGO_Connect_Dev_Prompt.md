@@ -202,7 +202,7 @@ Border/Divider:        #E8EDEC
   date: { type: Date, required: true },
   time: { type: String },                   // "07:00 AM"
   location: {
-    name: { type: String },                 // "Miyawaki Forest, Green Valley"
+    name: { type: String },                 // "Cubbon Park, Bangalore"
     coordinates: {
       lat: Number,
       lng: Number
@@ -670,7 +670,7 @@ EXPO_PUBLIC_API_URL=http://localhost:5000/api
 ## Seeding the Database
 
 Create a `/scripts/seed.js` file that populates:
-- 3 Organizations (Green Earth Foundation, Hearts Together, Mindful Souls)
+- 3 Organizations (Bengaluru Green Earth Foundation, Namma Lakes Initiative, Youth For Clean Bengaluru)
 - 6+ Events across all categories with real descriptions, images (Cloudinary URLs), dates, capacities
 - 2+ Past Activities per organization
 - 6 Badges (Earth Guardian, Generous Heart, Community Champion, Clean Warrior, Awareness Ambassador, First Step)

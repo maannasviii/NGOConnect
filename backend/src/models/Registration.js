@@ -12,23 +12,65 @@ const registrationSchema = new mongoose.Schema(
       ref: 'Event',
       required: true,
     },
-    numberOfPeople: { type: Number, default: 1, min: 1, max: 10 },
-    emergencyContactName: { type: String, default: '' },
-    emergencyContactPhone: { type: String, default: '' },
-    notes: { type: String, default: '' },
+    numberOfPeople: {
+      type: Number,
+      default: 1,
+      min: 1,
+      max: 10,
+    },
+
+    emergencyContactName: {
+      type: String,
+      default: '',
+    },
+
+    emergencyContactPhone: {
+      type: String,
+      default: '',
+    },
+
+    notes: {
+      type: String,
+      default: '',
+    },
+
     status: {
       type: String,
-      enum: ['confirmed', 'cancelled', 'attended'],
-      default: 'confirmed',
+      enum: [
+        'pending',
+        'confirmed',
+        'rejected',
+        'cancelled',
+        'attended',
+      ],
+      default: 'pending',
     },
-    registeredAt: { type: Date, default: Date.now },
+
+    rejectionReason: {
+      type: String,
+      default: '',
+    },
+
+    registeredAt: {
+      type: Date,
+      default: Date.now,
+    },
   },
   { timestamps: true }
 );
 
-// Compound unique index: one registration per user per event
-registrationSchema.index({ user: 1, event: 1 }, { unique: true });
-registrationSchema.index({ event: 1 });
+// One registration per user per event
+registrationSchema.index(
+  { user: 1, event: 1 },
+  { unique: true }
+);
 
-const Registration = mongoose.model('Registration', registrationSchema);
+registrationSchema.index({ event: 1 });
+registrationSchema.index({ status: 1 });
+
+const Registration = mongoose.model(
+  'Registration',
+  registrationSchema
+);
+
 export default Registration;

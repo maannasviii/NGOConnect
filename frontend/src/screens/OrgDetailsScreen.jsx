@@ -5,6 +5,7 @@ import { COLORS } from '../constants/colors.js';
 import LoadingSpinner from '../components/LoadingSpinner.jsx';
 import EventCard from '../components/EventCard.jsx';
 import { getOrganizationById, getOrgEvents, getOrgPastActivities } from '../services/orgService.js';
+import messageService from '../services/messageService.js';
 
 const { width } = Dimensions.get('window');
 
@@ -14,6 +15,7 @@ const OrgDetailsScreen = ({ route, navigation }) => {
   const [events, setEvents] = useState([]);
   const [pastActivities, setPastActivities] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [initializingChat, setInitializingChat] = useState(false);
 
   useEffect(() => {
     Promise.allSettled([
@@ -26,6 +28,22 @@ const OrgDetailsScreen = ({ route, navigation }) => {
       if (paRes.status === 'fulfilled') setPastActivities(paRes.value.data.pastActivities || []);
     }).finally(() => setLoading(false));
   }, [orgId]);
+
+  const handleMessagePress = async () => {
+    if (!org?.adminId || initializingChat) return;
+    setInitializingChat(true);
+    try {
+      const res = await messageService.getOrCreateConversation(org.adminId);
+      navigation.navigate('Chat', {
+        conversationId: res.data.conversation._id,
+        otherUser: { _id: org.adminId, fullName: org.name }
+      });
+    } catch (err) {
+      console.error('Failed to init chat', err);
+    } finally {
+      setInitializingChat(false);
+    }
+  };
 
   if (loading) return <LoadingSpinner />;
   if (!org) return <View style={styles.root}><Text style={styles.error}>Organization not found.</Text></View>;
@@ -138,6 +156,18 @@ const OrgDetailsScreen = ({ route, navigation }) => {
             {org.contactEmail ? <Text style={styles.contactItem}>✉️  {org.contactEmail}</Text> : null}
             {org.contactPhone ? <Text style={styles.contactItem}>📞  {org.contactPhone}</Text> : null}
             {org.website ? <Text style={styles.contactItem}>🌐  {org.website}</Text> : null}
+            
+            {org.adminId && (
+              <TouchableOpacity 
+                style={styles.messageBtnLarge} 
+                onPress={handleMessagePress}
+                disabled={initializingChat}
+              >
+                <Text style={styles.messageBtnLargeText}>
+                  {initializingChat ? 'Opening Chat...' : '💬 Message NGO'}
+                </Text>
+              </TouchableOpacity>
+            )}
           </View>
 
           {/* Support Button */}
@@ -170,6 +200,8 @@ const styles = StyleSheet.create({
   orgName: { fontSize: 20, fontWeight: '800', color: COLORS.TEXT_PRIMARY },
   location: { fontSize: 12, color: COLORS.TEXT_SECONDARY, marginTop: 3 },
   verified: { fontSize: 12, color: COLORS.SAGE, fontWeight: '600', marginTop: 3 },
+  messageBtn: { backgroundColor: '#F0F8F6', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, alignSelf: 'flex-start', marginTop: 8 },
+  messageBtnText: { fontSize: 12, color: COLORS.SAGE_DARK, fontWeight: '600' },
   statsRow: { flexDirection: 'row', justifyContent: 'space-around', backgroundColor: COLORS.CARD_BG, marginHorizontal: 20, borderRadius: 16, padding: 18, marginTop: 16, elevation: 1, shadowColor: COLORS.SHADOW, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 1, shadowRadius: 6 },
   stat: { alignItems: 'center' },
   statNum: { fontSize: 20, fontWeight: '800', color: COLORS.TEXT_PRIMARY },
@@ -196,6 +228,8 @@ const styles = StyleSheet.create({
   activityDesc: { fontSize: 13, color: COLORS.TEXT_SECONDARY, lineHeight: 19 },
   contactCard: { backgroundColor: COLORS.CARD_BG, borderRadius: 16, padding: 16, marginBottom: 20, elevation: 1 },
   contactItem: { fontSize: 14, color: COLORS.TEXT_PRIMARY, marginBottom: 10, lineHeight: 20 },
+  messageBtnLarge: { backgroundColor: '#F0F8F6', borderRadius: 12, paddingVertical: 14, alignItems: 'center', marginTop: 8 },
+  messageBtnLargeText: { fontSize: 15, color: COLORS.SAGE_DARK, fontWeight: '700' },
   supportBtn: { backgroundColor: COLORS.SAGE, borderRadius: 24, paddingVertical: 16, alignItems: 'center', elevation: 3 },
   supportBtnText: { color: '#fff', fontWeight: '700', fontSize: 16 },
   error: { padding: 24, textAlign: 'center', color: COLORS.TEXT_SECONDARY },

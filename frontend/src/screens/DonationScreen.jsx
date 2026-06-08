@@ -6,6 +6,7 @@ import {
 import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS } from '../constants/colors.js';
 import { DONATION_AMOUNTS } from '../constants/categories.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import { getOrganizations } from '../services/orgService.js';
 import { makeDonation } from '../services/donationService.js';
 
@@ -14,6 +15,7 @@ const DonationScreen = ({ route }) => {
   const [orgs, setOrgs] = useState([]);
   const [selectedOrg, setSelectedOrg] = useState(null);
   const [selectedAmount, setSelectedAmount] = useState(50);
+  const { isAuthenticated } = useAuth();
   const [customAmount, setCustomAmount] = useState('');
   const [paymentMethod, setPaymentMethod] = useState('card');
   const [cardNumber, setCardNumber] = useState('');
@@ -38,14 +40,21 @@ const DonationScreen = ({ route }) => {
   const finalAmount = customAmount ? Number(customAmount) : selectedAmount;
 
   const handleDonate = async () => {
+    if (!isAuthenticated) {
+      return Alert.alert('Not signed in', 'Please sign in to donate to an organization.');
+    }
     if (!selectedOrg) return Alert.alert('Select Organization', 'Please choose an organization to donate to.');
     if (!finalAmount || finalAmount < 1) return Alert.alert('Invalid Amount', 'Please enter a valid amount.');
     setLoading(true);
     try {
       await makeDonation({ organizationId: selectedOrg._id, amount: finalAmount, paymentMethod, donorEmail, cardDetails: { number: cardNumber, expiry: cardExpiry, cvv: cardCvv, name: cardName } });
-      Alert.alert('Thank You! 💝', `Your $${finalAmount} donation to ${selectedOrg.name} was successful!`);
+      Alert.alert('Thank You! 💝', `Your ₹${finalAmount} donation to ${selectedOrg.name} was successful!`);
     } catch (err) {
-      Alert.alert('Donation Failed', err.response?.data?.message || 'Please try again.');
+      const serverMessage = err.response?.data?.message;
+      const msg = serverMessage?.toLowerCase().includes('not authorized')
+        ? 'Your session has expired or you are not signed in. Please log in again and try donating.'
+        : serverMessage || 'Please try again.';
+      Alert.alert('Donation Failed', msg);
     } finally {
       setLoading(false);
     }
@@ -76,11 +85,11 @@ const DonationScreen = ({ route }) => {
           <View style={styles.amountGrid}>
             {DONATION_AMOUNTS.map((amt) => (
               <TouchableOpacity key={amt} style={[styles.amountBtn, selectedAmount === amt && !customAmount && styles.amountBtnActive]} onPress={() => { setSelectedAmount(amt); setCustomAmount(''); }}>
-                <Text style={[styles.amountText, selectedAmount === amt && !customAmount && styles.amountTextActive]}>${amt}</Text>
-              </TouchableOpacity>
-            ))}
+              <Text style={[styles.amountText, selectedAmount === amt && !customAmount && styles.amountTextActive]}>₹{amt}</Text>
+            </TouchableOpacity>
+          ))}
           </View>
-          <TextInput style={styles.input} value={customAmount} onChangeText={setCustomAmount} placeholder="Or enter custom amount ($)" placeholderTextColor={COLORS.TEXT_LIGHT} keyboardType="numeric" />
+          <TextInput style={styles.input} value={customAmount} onChangeText={setCustomAmount} placeholder="Or enter custom amount (₹)" placeholderTextColor={COLORS.TEXT_LIGHT} keyboardType="numeric" />
           <Text style={styles.sectionTitle}>Payment Method</Text>
           <View style={styles.methodRow}>
             {['card', 'digital_wallet'].map((m) => (
@@ -104,7 +113,7 @@ const DonationScreen = ({ route }) => {
             <View style={styles.summaryCard}>
               <Text style={styles.summaryLabel}>Donation Summary</Text>
               <View style={styles.summaryRow}><Text style={styles.summaryKey}>Organization</Text><Text style={styles.summaryVal}>{selectedOrg.name}</Text></View>
-              <View style={styles.summaryRow}><Text style={styles.summaryKey}>Amount</Text><Text style={[styles.summaryVal, styles.summaryAmt]}>${finalAmount || 0}</Text></View>
+              <View style={styles.summaryRow}><Text style={styles.summaryKey}>Amount</Text><Text style={[styles.summaryVal, styles.summaryAmt]}>₹{finalAmount || 0}</Text></View>
             </View>
           )}
           <TouchableOpacity style={[styles.donateBtn, loading && styles.donateBtnDisabled]} onPress={handleDonate} disabled={loading} activeOpacity={0.85}>

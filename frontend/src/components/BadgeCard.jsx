@@ -5,11 +5,11 @@ import { COLORS } from '../constants/colors.js';
 const BadgeCard = ({ badge, style }) => {
   return (
     <View style={[styles.card, style]}>
-      {badge.iconUrl ? (
+      {badge.iconUrl && badge.iconUrl.startsWith('http') ? (
         <Image source={{ uri: badge.iconUrl }} style={styles.icon} />
       ) : (
         <View style={styles.iconPlaceholder}>
-          <Text style={styles.iconEmoji}>🏅</Text>
+          <Text style={styles.iconEmoji}>{badge.emoji || badge.iconUrl || '🏅'}</Text>
         </View>
       )}
       <View style={styles.content}>

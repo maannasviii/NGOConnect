@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import { COLORS } from '../constants/colors.js';
 import { CATEGORY_COLORS } from '../constants/colors.js';
+import { getLocationImage, defaultLocationImage } from '../constants/locationImages.js';
 
 const EventCard = ({ event, onPress, style }) => {
   const scaleAnim = useRef(new Animated.Value(0.95)).current;
@@ -32,10 +33,10 @@ const EventCard = ({ event, onPress, style }) => {
       <TouchableOpacity onPress={onPress} activeOpacity={0.9} style={styles.card}>
         {event.imageUrl ? (
           <Image source={{ uri: event.imageUrl }} style={styles.image} resizeMode="cover" />
+        ) : event.location?.name && getLocationImage(event.location.name).uri !== defaultLocationImage.uri ? (
+          <Image source={getLocationImage(event.location.name)} style={styles.image} resizeMode="cover" />
         ) : (
-          <View style={[styles.imagePlaceholder, { backgroundColor: catColors.bg }]}>
-            <Text style={styles.placeholderIcon}>{catColors.icon}</Text>
-          </View>
+          <Image source={{ uri: `https://picsum.photos/seed/${encodeURIComponent(event.title || 'event')}/800/400` }} style={styles.image} resizeMode="cover" />
         )}
 
         {/* Category badge */}

@@ -4,6 +4,7 @@ const badgeSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, unique: true },
     description: { type: String },
+    emoji: { type: String, default: '🏅' },
     iconUrl: { type: String, default: null },
     criteria: {
       type: {
@@ -14,6 +15,7 @@ const badgeSchema = new mongoose.Schema(
           'donations_made',
           'first_donation',
           'category_specific',
+          'total_donated',
         ],
       },
       threshold: { type: Number },

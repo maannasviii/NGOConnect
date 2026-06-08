@@ -4,8 +4,10 @@ import {
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { COLORS, CATEGORY_COLORS } from '../constants/colors.js';
+import { getLocationImage } from '../constants/locationImages.js';
 import LoadingSpinner from '../components/LoadingSpinner.jsx';
 import { getEventById } from '../services/eventService.js';
+import messageService from '../services/messageService.js';
 
 const { width } = Dimensions.get('window');
 
@@ -20,6 +22,7 @@ const EventDetailsScreen = ({ route, navigation }) => {
   const { eventId } = route.params;
   const [event, setEvent] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [initializingChat, setInitializingChat] = useState(false);
 
   useEffect(() => {
     getEventById(eventId)
@@ -27,6 +30,22 @@ const EventDetailsScreen = ({ route, navigation }) => {
       .catch((e) => console.log('EventDetails error:', e))
       .finally(() => setLoading(false));
   }, [eventId]);
+
+  const handleMessagePress = async () => {
+    if (!event?.organizer?.adminId || initializingChat) return;
+    setInitializingChat(true);
+    try {
+      const res = await messageService.getOrCreateConversation(event.organizer.adminId);
+      navigation.navigate('Chat', {
+        conversationId: res.data.conversation._id,
+        otherUser: { _id: event.organizer.adminId, fullName: event.organizer.name }
+      });
+    } catch (err) {
+      console.error('Failed to init chat', err);
+    } finally {
+      setInitializingChat(false);
+    }
+  };
 
   if (loading) return <LoadingSpinner />;
   if (!event) return <View style={styles.root}><Text style={styles.error}>Event not found.</Text></View>;
@@ -39,7 +58,9 @@ const EventDetailsScreen = ({ route, navigation }) => {
     <View style={styles.root}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scroll}>
         <View style={styles.heroContainer}>
-          {event.imageUrl
+          {event.location?.name
+            ? <Image source={getLocationImage(event.location.name)} style={styles.heroImage} />
+            : event.imageUrl
             ? <Image source={{ uri: event.imageUrl }} style={styles.heroImage} />
             : <LinearGradient colors={catConfig.gradient} style={styles.heroImage} />}
           <LinearGradient colors={['rgba(0,0,0,0.4)', 'transparent']} style={styles.heroOverlayTop} />
@@ -79,7 +100,7 @@ const EventDetailsScreen = ({ route, navigation }) => {
             </View>
             <View style={styles.statDivider} />
             <View style={styles.stat}>
-              <Text style={styles.statNum}>{isFree ? 'Free' : `$${event.ticketPrice}`}</Text>
+              <Text style={styles.statNum}>{isFree ? 'Free' : `₹${event.ticketPrice}`}</Text>
               <Text style={styles.statLabel}>Entry</Text>
             </View>
           </View>
@@ -95,7 +116,20 @@ const EventDetailsScreen = ({ route, navigation }) => {
                 <View style={styles.orgInfo}>
                   <Text style={styles.orgName}>{event.organizer.name}</Text>
                   {event.organizer.description && <Text style={styles.orgDesc} numberOfLines={2}>{event.organizer.description}</Text>}
-                  <Text style={styles.viewOrg}>View Organization →</Text>
+                  <View style={styles.orgActions}>
+                    <Text style={styles.viewOrg}>View Organization →</Text>
+                    {event.organizer.adminId && (
+                      <TouchableOpacity 
+                        style={styles.messageBtn} 
+                        onPress={handleMessagePress}
+                        disabled={initializingChat}
+                      >
+                        <Text style={styles.messageBtnText}>
+                          {initializingChat ? 'Opening...' : '💬 Message'}
+                        </Text>
+                      </TouchableOpacity>
+                    )}
+                  </View>
                 </View>
               </TouchableOpacity>
             </View>
@@ -105,7 +139,7 @@ const EventDetailsScreen = ({ route, navigation }) => {
       <View style={styles.stickyBar}>
         <View>
           <Text style={styles.priceLabelSmall}>Entry Fee</Text>
-          <Text style={styles.priceMain}>{isFree ? '🎉 Free' : `$${event.ticketPrice}`}</Text>
+          <Text style={styles.priceMain}>{isFree ? '🎉 Free' : `₹${event.ticketPrice}`}</Text>
         </View>
         <TouchableOpacity
           style={styles.registerBtn}
@@ -150,7 +184,10 @@ const styles = StyleSheet.create({
   orgInfo: { flex: 1 },
   orgName: { fontSize: 15, fontWeight: '700', color: COLORS.TEXT_PRIMARY, marginBottom: 3 },
   orgDesc: { fontSize: 12, color: COLORS.TEXT_SECONDARY, marginBottom: 6 },
+  orgActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 4 },
   viewOrg: { fontSize: 12, color: COLORS.SAGE, fontWeight: '600' },
+  messageBtn: { backgroundColor: '#F0F8F6', paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12 },
+  messageBtnText: { fontSize: 12, color: COLORS.SAGE_DARK, fontWeight: '600' },
   error: { padding: 24, textAlign: 'center', color: COLORS.TEXT_SECONDARY },
   stickyBar: { position: 'absolute', bottom: 0, left: 0, right: 0, backgroundColor: COLORS.CARD_BG, paddingHorizontal: 20, paddingVertical: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: 1, borderTopColor: COLORS.BORDER, elevation: 10 },
   priceLabelSmall: { fontSize: 11, color: COLORS.TEXT_SECONDARY },

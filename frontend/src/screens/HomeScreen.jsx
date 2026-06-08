@@ -8,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext.jsx';
 import { COLORS } from '../constants/colors.js';
 import { CATEGORIES } from '../constants/categories.js';
+import { getLocationImage } from '../constants/locationImages.js';
 import EventCard from '../components/EventCard.jsx';
 import OrgCard from '../components/OrgCard.jsx';
 import CategoryCard from '../components/CategoryCard.jsx';
@@ -83,7 +84,7 @@ const HomeScreen = ({ navigation }) => {
           <Text style={styles.greeting}>Good day, {user?.fullName?.split(' ')[0] || 'Friend'}</Text>
           <Text style={styles.tagline}>NGO Connect</Text>
         </View>
-        <TouchableOpacity onPress={() => navigation.navigate('Profile')} style={styles.avatarBtn}>
+        <TouchableOpacity onPress={() => navigation.navigate('ProfileTab')} style={styles.avatarBtn}>
           {user?.profileImage ? (
             <Image source={{ uri: user.profileImage }} style={styles.avatar} />
           ) : (
@@ -109,7 +110,7 @@ const HomeScreen = ({ navigation }) => {
                 activeOpacity={0.9}
                 style={styles.bannerCard}
               >
-                <Image source={{ uri: event.imageUrl }} style={styles.bannerImage} />
+                <Image source={getLocationImage(event.location?.name)} style={styles.bannerImage} />
                 <LinearGradient
                   colors={['transparent', 'rgba(44,51,51,0.85)']}
                   style={styles.bannerGradient}
